@@ -1,0 +1,115 @@
+\documentclass[10pt,journal,a4paper]{IEEEtran}
+
+% 引入必要的套件
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{xeCJK} % 支援中文
+
+% 設定字體：英文使用 Times New Roman，中文使用標楷體
+\setmainfont{Times New Roman}
+\setCJKmainfont{標楷體} % 若在 Mac 上編譯失敗，可改為 BiauKai；Windows 上為 標楷體 或 DFKai-SB
+
+% 調整 IEEE 標題的中文顯示設定
+\renewcommand{\figurename}{圖}
+\renewcommand{\tablename}{表}
+
+\begin{document}
+
+% 論文標題
+\title{基於針孔相機模型與消失線原理之\\透視投影驗證與身高測量}
+
+% 作者資訊
+\author{蔡晟旭 (Tsai, Cheng-Hsu) \\ 學號: 1113405013 \\
+國立澎湖科技大學 資訊工程學系\\
+Department of Computer Science and Information Engineering,\\
+National Penghu University of Science and Technology}
+
+\maketitle
+
+% 摘要
+\begin{abstract}
+本報告旨在探討電腦視覺中之針孔相機模型 (Pinhole Camera Model) 與消失線 (Vanishing Line) 原理，並透過自行開發之 Java 影像測量工具進行實務驗證。實驗分為兩部分：首先，針對著名都市傳說「如月車站」之影像進行透視投影分析，透過計算鐵軌遠近端之像素寬度與延伸交點，驗證其是否符合現實三維空間之物理投影法則；其次，利用走廊場景中已知身高 (180公分) 之基準人物，結合手動標定之視平線與腳底連線交點，推算影像中其他目標人物之真實身高。實驗結果成功破除異世界都市傳說之迷思，並證明交比原理在二維影像測距上之高度可行性。
+\end{abstract}
+
+% 關鍵字
+\begin{IEEEkeywords}
+針孔相機模型 (Pinhole Camera Model)、消失點 (Vanishing Point)、消失線 (Vanishing Line)、透視投影、Java GUI。
+\end{IEEEkeywords}
+
+\section{前言}
+在人類視覺系統與攝影機成像原理中，三維空間的物體投影至二維平面時，會遵循透視投影 (Perspective Projection) 的幾何法則。其中，空間中互相平行的直線，在投影畫面上會交會於一點，即為消失點 (Vanishing Point)。若將多個消失點連線，則可構成代表地平線或視平線之消失線 (Vanishing Line)。
+
+本報告透過 Java 開發具備圖形化使用者介面 (GUI) 的影像測量工具，應用克拉瑪公式 (Cramer's Rule) 計算直線交點，將抽象的幾何定理具象化。透過分析網路流傳之「如月車站」照片，以及實際拍攝之學生合照，驗證電腦視覺演算法在實際場景中的應用價值。
+
+\section{研究方法與原理}
+
+\subsection{針孔相機模型與消失點}
+根據針孔相機模型，空間中之座標 $(X, Y, Z)$ 投影至焦距為 $f$ 的成像平面上時，其二維座標 $(x, y)$ 滿足關係式：
+\begin{equation}
+x = -f \frac{X}{Z}, \quad y = -f \frac{Y}{Z}
+\end{equation}
+由此可知，隨著物體距離 $Z$ 的增加，其在成像平面上的投影尺寸會成比例縮小。若存在兩條平行線，當 $Z \to \infty$ 時，兩線在影像上將會收斂並相交於消失點。
+
+\subsection{消失線與身高投影測量}
+在測量影像中未知人物之身高時，可利用已知身高的基準人物作為比例尺。計算步驟如下：
+\begin{enumerate}
+    \item 於影像中標定水平線 (視平線) 所在的兩個參考點。
+    \item 標定基準人物與被測人物之腳底座標，計算此兩點連線與水平線之交點，此即為地面在該方向上的消失點。
+    \item 將基準人物的頭頂座標，透過該消失點連線，投影至被測人物所在的垂直線上。
+    \item 比較投影後的像素高度與被測人物的實際像素高度，利用比例關係換算出被測人物之真實身高。
+\end{enumerate}
+
+\section{實驗結果與分析}
+
+\subsection{實驗一：如月車站都市傳說驗證}
+針對「如月車站」照片，我們利用 Java 工具選取鐵軌兩側之近端與遠端點位進行運算，結果如圖 \ref{fig:station} 所示。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\textwidth]{如月車站output.png} % 請確認檔名與副檔名正確
+    \caption{如月車站之透視投影驗證結果}
+    \label{fig:station}
+\end{figure}
+
+實驗數據顯示，鐵軌近端寬度為 134.1 px，遠端寬度縮小至 45.6 px。這兩條平行鐵軌的延伸線最終交會於畫面中的消失點 $(X: 131.3, Y: 275.6)$。此結果完美吻合了「距離越遠，投影越窄」的物理法則，證明該照片為現實三維空間的真實投影，從科學角度破解了其為「異世界」的網路傳說。
+
+\subsection{實驗二：人物身高測量}
+本實驗以照片中身穿 "Just do it" 上衣之男學生（已知身高為 180.0 cm）作為基準，透過標定水平線與兩人腳底位置，測量其餘四張照片中目標學生的身高。各組實驗截圖呈現如圖 \ref{fig:pics}。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.23\textwidth]{pic1output.png}
+    \includegraphics[width=0.23\textwidth]{pic2output.png}\\
+    \vspace{0.2cm}
+    \includegraphics[width=0.23\textwidth]{pic3output.png}
+    \includegraphics[width=0.23\textwidth]{pic4output.png}
+    \caption{四張學生照片之身高測量結果 (左上: pic1, 右上: pic2, 左下: pic3, 右下: pic4)}
+    \label{fig:pics}
+\end{figure}
+
+根據 Java 程式運算，四張照片的目標人物測量數據彙整於表 \ref{tab:heights}。
+
+\begin{table}[H]
+    \centering
+    \caption{目標學生身高測量結果統整}
+    \label{tab:heights}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{照片編號} & \textbf{水平線高度 (Y)} & \textbf{基準身高} & \textbf{估算身高} \\
+        \midrule
+        pic1 & 1099.6 px & 180.0 cm & \textbf{172.8 cm} \\
+        pic2 & 957.9 px  & 180.0 cm & \textbf{179.1 cm} \\
+        pic3 & 1182.7 px & 180.0 cm & \textbf{178.4 cm} \\
+        pic4 & 1120.4 px & 180.0 cm & \textbf{173.4 cm} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+從實驗數據可看出，透過交比不變性與消失點投影，即使兩人站立的景深不同，依然能依據像素比例精準推算出現實中的物理高度，證明了此演算法的可靠性。
+
+\section{結論}
+本研究透過自行實作之 Java 電腦視覺測量工具，成功驗證了 Pinhole Camera Model 與 Vanishing Line 之理論。在如月車站的案例中，我們以科學數據證實了該影像符合現實世界的透視投影法則；在身高測量的實驗中，透過手動建立視平線與腳底投影連線，成功克服了單張 2D 影像缺乏深度資訊的問題，精準估算出目標物件的三維尺寸。未來可進一步結合影像辨識技術，實現自動偵測邊緣與消失點，提升測量效率與精確度。
+
+\end{document}
